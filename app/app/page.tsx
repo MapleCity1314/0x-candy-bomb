@@ -1,8 +1,9 @@
+import { GameBoard } from "@/components/GameBoard";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-8">
-      <h1 className="text-xl text-neon text-glow-neon">CANDY BOMB</h1>
-      <p className="text-xs text-muted-foreground">Loading game...</p>
+    <main className="flex min-h-screen flex-col items-center justify-center p-8">
+      <GameBoard />
     </main>
   );
 }
