@@ -1,36 +1,185 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CandyBomb 🍬💣
+
+A Web3 candy-picking game on Sepolia testnet. Players pick candies one by one — each safe pick doubles the reward multiplier, hitting a bomb clears everything. Built to demonstrate on-chain randomness, smart contract game logic, and modern Web3 frontend patterns.
+
+---
+
+## Project Structure
+
+```
+candy-bomb/
+├── src/                        # Solidity contracts
+│   └── CandyBomb.sol
+├── test/                       # Foundry tests (Solidity)
+│   └── CandyBomb.t.sol
+├── script/                     # Deployment scripts
+│   └── Deploy.s.sol
+├── foundry.toml
+├── app/                        # Next.js App Router
+│   ├── app/                    # Pages & routes
+│   ├── public/                 # Static assets
+│   └── package.json
+└── CLAUDE.md
+```
+
+---
+
+## Tech Stack
+
+### Frontend
+- **Next.js 16** — App Router, TypeScript strict mode
+- **Tailwind CSS v4** — utility-first styling
+- **shadcn/ui** — component primitives
+
+### Web3
+- **wagmi v2** — React hooks for contract interaction
+- **RainbowKit** — wallet connection UI
+- **viem** — low-level Ethereum primitives (NOT ethers.js)
+
+### AI
+- **Vercel AI SDK** — streaming text (NOT raw fetch)
+- **Claude claude-sonnet-4-5** — in-game commentary and UI theming
+
+### Smart Contract
+- **Solidity ^0.8.28**
+- **Foundry** — build, test, deploy (NOT Hardhat)
+- **Sepolia testnet**
+- **blockhash-based randomness** — intentionally simple; miner manipulation risk is documented as an educational point
+
+---
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- [Foundry](https://getfoundry.sh/) — `curl -L https://foundry.paradigm.xyz | bash && foundryup`
+- [pnpm](https://pnpm.io/) — `npm install -g pnpm`
+- [Node.js](https://nodejs.org/) >= 18
+
+### Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Clone
+git clone https://github.com/MapleCity1314/0x-candy-bomb.git
+cd 0x-candy-bomb
+
+# Install frontend dependencies
+pnpm install
+
+# Install Foundry dependencies (forge-std is already in lib/)
+forge install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# .env.local
+ANTHROPIC_API_KEY=
+NEXT_PUBLIC_WALLETCONNECT_ID=
+NEXT_PUBLIC_CONTRACT_ADDRESS=
+SEPOLIA_RPC_URL=
+ETHERSCAN_API_KEY=
+```
 
-## Learn More
+### Development
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+# Start Next.js dev server
+pnpm dev
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+# Compile contracts
+forge build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+# Run contract tests
+forge test -vvv
 
-## Deploy on Vercel
+# Format Solidity
+forge fmt
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Deploy Contract
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+forge script script/Deploy.s.sol \
+  --rpc-url sepolia \
+  --broadcast \
+  --verify
+```
+
+### Interact via CLI
+
+```bash
+cast call $CONTRACT "getGame(address)" $WALLET_ADDRESS --rpc-url sepolia
+```
+
+---
+
+## Game Rules
+
+| Parameter | Value |
+|-----------|-------|
+| Total candies | 9 |
+| Hidden bombs | 3 |
+| Safe picks to win | 6 |
+| Multiplier growth | Doubles per safe pick |
+
+- Each safe pick increases the reward multiplier
+- Hitting a bomb clears the accumulated reward
+- Players can cash out at any time before hitting a bomb
+- Multiplier stored as integer × 100 to avoid floating point (e.g. 1.5x = 150)
+
+---
+
+## Git Conventions
+
+### Branch Strategy
+
+```
+main          # production-ready only
+dev           # integration branch
+feat/*        # new features
+fix/*         # bug fixes
+chore/*       # config, deps, tooling
+```
+
+### Commit Format
+
+Follows [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<scope>): <subject>
+```
+
+**Types:** `feat` | `fix` | `chore` | `test` | `docs` | `refactor` | `style`
+
+**Scopes:** `contract` | `frontend` | `ai` | `web3` | `deploy`
+
+**Examples:**
+
+```bash
+feat(contract): add cashOut function with multiplier payout
+feat(web3): integrate RainbowKit wallet connection
+fix(contract): prevent pickCandy call after game ends
+test(contract): add fuzz test for bomb distribution
+chore(deploy): add Sepolia RPC to foundry.toml
+```
+
+---
+
+## Known Limitations (Educational Intent)
+
+> These are intentional design decisions for the educational scope of this project.
+
+1. **blockhash randomness** — `blockhash(block.number - 1)` can be manipulated by miners/validators. Production games should use Chainlink VRF.
+2. **No house edge enforcement** — contract balance must be manually funded. Real casino contracts need liquidity management.
+3. **Single active game per address** — no concurrent sessions.
+
+---
+
+## License
+
+MIT
