@@ -4,12 +4,14 @@ import { ConnectButton } from "./ConnectButton";
 import { CandyGrid } from "./CandyGrid";
 import { GameControls } from "./GameControls";
 import { GameStatus } from "./GameStatus";
+import { Commentary } from "./Commentary";
 import { useCandyBomb } from "@/hooks/useCandyBomb";
 
 export function GameBoard() {
   const {
     game,
     phase,
+    lastEvent,
     candyStates,
     isConnected,
     isPending,
@@ -55,6 +57,9 @@ export function GameBoard() {
           onReset={resetGame}
         />
       </div>
+
+      {/* AI Commentary */}
+      <Commentary lastEvent={lastEvent} />
 
       {/* Footer */}
       <p className="text-[7px] text-muted-foreground text-center max-w-xs">
