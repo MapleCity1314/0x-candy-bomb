@@ -2,9 +2,8 @@
 
 import type { CandyState } from "@/lib/types";
 import { GRID_SIZE } from "@/lib/types";
+import { CANDY_POSITIONS } from "@/lib/candy-positions";
 import { cn } from "@/lib/utils";
-
-const CANDY_EMOJIS = ["🍬", "🍭", "🍫", "🧁", "🍩", "🍪", "🎂", "🍰", "🍡"];
 
 interface CandyGridProps {
   candyStates: CandyState[];
@@ -20,9 +19,10 @@ export function CandyGrid({
   pendingIndex,
 }: CandyGridProps) {
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="relative w-full min-h-[400px]">
       {Array.from({ length: GRID_SIZE }, (_, i) => {
         const state = candyStates[i];
+        const pos = CANDY_POSITIONS[i];
         const isPending = pendingIndex === i;
 
         return (
@@ -31,32 +31,39 @@ export function CandyGrid({
             onClick={() => onPick(i)}
             disabled={disabled || state !== "hidden"}
             className={cn(
-              "flex h-20 w-20 items-center justify-center text-3xl transition-all duration-200",
-              "pixel-btn select-none",
-              state === "hidden" &&
-                !disabled &&
-                "pixel-border bg-secondary hover:bg-accent cursor-pointer active:scale-95",
-              state === "hidden" &&
-                disabled &&
-                "pixel-border bg-muted cursor-not-allowed opacity-50",
-              state === "safe" &&
-                "pixel-border-neon bg-neon/10 cursor-default",
-              state === "bomb" &&
-                "pixel-border-red bg-bomb-red/20 cursor-default",
-              isPending && "animate-pulse pixel-border-gold",
+              "absolute flex items-center justify-center w-16 h-16 text-3xl transition-all duration-300 select-none",
+              state === "hidden" && !disabled && "cursor-pointer hover:scale-110 active:scale-95",
+              state === "hidden" && disabled && "cursor-not-allowed opacity-40",
+              state === "hidden" && !disabled && !isPending && "animate-float",
+              state === "safe" && "candy-safe",
+              state === "bomb" && "animate-explode",
+              isPending && "animate-pulse",
             )}
+            style={{
+              left: `${pos.x}%`,
+              top: `${pos.y}%`,
+              transform: `translate(-50%, -50%) rotate(${pos.rotate}deg)`,
+            }}
           >
             {state === "hidden" && !isPending && (
-              <span className="opacity-60">?</span>
+              <span
+                className="drop-shadow-lg"
+                style={{ filter: "brightness(0.8) saturate(0.5)" }}
+              >
+                {pos.emoji}
+              </span>
             )}
             {state === "hidden" && isPending && (
-              <span className="animate-spin">⏳</span>
+              <span className="animate-spin text-2xl">⏳</span>
             )}
             {state === "safe" && (
-              <span>{CANDY_EMOJIS[i]}</span>
+              <span className="relative">
+                <span className="drop-shadow-lg">{pos.emoji}</span>
+                <span className="absolute -top-1 -right-1 text-xs">✅</span>
+              </span>
             )}
             {state === "bomb" && (
-              <span>💣</span>
+              <span className="text-4xl">💥</span>
             )}
           </button>
         );

@@ -22,3 +22,18 @@ export const BOMB_COUNT = 3;
 export const MAX_PICKS = GRID_SIZE - BOMB_COUNT;
 
 export const MULTIPLIER_TABLE = [100, 125, 160, 210, 300, 500, 900] as const;
+
+export type Toast = {
+  id: string;
+  message: string;
+  type: "success" | "error" | "info";
+  duration?: number;
+};
+
+export type GameRecord = {
+  timestamp: number;
+  bet: string;
+  payout: string;
+  multiplier: number;
+  won: boolean;
+};

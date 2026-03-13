@@ -14,9 +14,9 @@ contract Deploy is Script {
         console.log("CandyBomb deployed at:", address(bomb));
 
         // Fund the contract with initial balance for payouts
-        (bool sent,) = address(bomb).call{ value: 0.5 ether }("");
+        (bool sent,) = address(bomb).call{ value: 0.01 ether }("");
         require(sent, "Funding failed");
-        console.log("Contract funded with 0.5 ETH");
+        console.log("Contract funded with 0.01 ETH");
 
         vm.stopBroadcast();
     }

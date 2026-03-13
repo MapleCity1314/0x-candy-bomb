@@ -1,8 +1,13 @@
 import { http, createConfig } from "wagmi";
 import { sepolia } from "wagmi/chains";
 
-export function createWagmiConfig() {
-  // Dynamic import connectors to avoid SSR issues with WalletConnect
+export interface PublicEnvConfig {
+  contractAddress: string;
+  rpcUrl: string;
+  walletConnectProjectId: string;
+}
+
+export function createWagmiConfig(env: PublicEnvConfig) {
   const { connectorsForWallets } = require("@rainbow-me/rainbowkit");
   const {
     metaMaskWallet,
@@ -10,26 +15,32 @@ export function createWagmiConfig() {
     walletConnectWallet,
   } = require("@rainbow-me/rainbowkit/wallets");
 
-  const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_ID ?? "PLACEHOLDER";
+  const projectId = env.walletConnectProjectId;
+
+  // WalletConnect 需要 projectId，没有则只用 MetaMask + Coinbase
+  const wallets = projectId
+    ? [metaMaskWallet, coinbaseWallet, walletConnectWallet]
+    : [metaMaskWallet, coinbaseWallet];
 
   const connectors = connectorsForWallets(
-    [
-      {
-        groupName: "Popular",
-        wallets: [metaMaskWallet, coinbaseWallet, walletConnectWallet],
-      },
-    ],
-    { appName: "CandyBomb", projectId },
+    [{ groupName: "Popular", wallets }],
+    { appName: "CandyBomb", projectId: projectId || "optional" },
   );
+
+  const rpcUrl = env.rpcUrl;
+
+  if (!rpcUrl && typeof window !== "undefined") {
+    console.warn(
+      "[CandyBomb] NEXT_PUBLIC_SEPOLIA_RPC_URL 未设置，使用公共 RPC 可能遇到限流。" +
+        "请在 .env 中配置 Alchemy / Infura RPC URL。",
+    );
+  }
 
   return createConfig({
     connectors,
     chains: [sepolia],
     transports: {
-      [sepolia.id]: http(
-        process.env.NEXT_PUBLIC_SEPOLIA_RPC_URL ??
-          `https://eth-sepolia.g.alchemy.com/v2/demo`,
-      ),
+      [sepolia.id]: http(rpcUrl || undefined),
     },
     ssr: true,
   });

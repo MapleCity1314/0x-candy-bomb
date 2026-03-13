@@ -3,21 +3,19 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit";
 import { WagmiProvider } from "wagmi";
-import { createWagmiConfig } from "@/lib/wagmi";
-import { useState, useEffect, type ReactNode } from "react";
+import { createWagmiConfig, type PublicEnvConfig } from "@/lib/wagmi";
+import { useState, type ReactNode } from "react";
 
 import "@rainbow-me/rainbowkit/styles.css";
 
-export function Providers({ children }: { children: ReactNode }) {
+interface ProvidersProps {
+  children: ReactNode;
+  publicEnv: PublicEnvConfig;
+}
+
+export function Providers({ children, publicEnv }: ProvidersProps) {
   const [queryClient] = useState(() => new QueryClient());
-  const [config] = useState(() => createWagmiConfig());
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted) return null;
+  const [config] = useState(() => createWagmiConfig(publicEnv));
 
   return (
     <WagmiProvider config={config}>

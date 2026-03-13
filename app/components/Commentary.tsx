@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import type { GameEvent } from "@/lib/types";
+import { t } from "@/lib/i18n";
 
 interface CommentaryProps {
   lastEvent: GameEvent | null;
@@ -56,12 +57,14 @@ export function Commentary({ lastEvent }: CommentaryProps) {
   if (!text && !isLoading) return null;
 
   return (
-    <div className="pixel-border bg-card/80 p-3 w-full max-w-sm">
+    <div className="pixel-border bg-card/80 p-4">
       <div className="flex items-start gap-2">
-        <span className="text-sm shrink-0">🎙️</span>
-        <p className="text-[9px] leading-relaxed text-foreground min-h-[2em]">
+        <span className="text-lg shrink-0">🎙️</span>
+        <p className="text-[10px] leading-relaxed text-foreground font-body min-h-[2em]">
           {isLoading && !text ? (
-            <span className="text-muted-foreground animate-pulse">...</span>
+            <span className="text-muted-foreground animate-pulse">
+              {t.commentary.loading}
+            </span>
           ) : (
             text
           )}

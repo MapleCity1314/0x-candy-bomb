@@ -1,6 +1,7 @@
 "use client";
 
 import { ConnectButton as RainbowConnect } from "@rainbow-me/rainbowkit";
+import { t } from "@/lib/i18n";
 
 export function ConnectButton() {
   return (
@@ -12,7 +13,7 @@ export function ConnectButton() {
           <div
             {...(!mounted && {
               "aria-hidden": true,
-              style: { opacity: 0, pointerEvents: "none", userSelect: "none" },
+              style: { opacity: 0, pointerEvents: "none" as const, userSelect: "none" as const },
             })}
           >
             {(() => {
@@ -20,9 +21,9 @@ export function ConnectButton() {
                 return (
                   <button
                     onClick={openConnectModal}
-                    className="pixel-border-neon pixel-btn bg-secondary px-4 py-3 text-[10px] text-neon hover:bg-neon hover:text-background transition-colors"
+                    className="pixel-border-neon pixel-btn bg-secondary px-4 py-3 text-[10px] text-neon font-pixel hover:bg-neon hover:text-background transition-colors"
                   >
-                    CONNECT WALLET
+                    {t.wallet.connect}
                   </button>
                 );
               }
@@ -31,9 +32,9 @@ export function ConnectButton() {
                 return (
                   <button
                     onClick={openChainModal}
-                    className="pixel-border-red pixel-btn bg-secondary px-4 py-3 text-[10px] text-bomb-red"
+                    className="pixel-border-red pixel-btn bg-secondary px-4 py-3 text-[10px] text-bomb-red font-pixel"
                   >
-                    WRONG NETWORK
+                    {t.wallet.wrongNetwork}
                   </button>
                 );
               }
@@ -41,7 +42,7 @@ export function ConnectButton() {
               return (
                 <button
                   onClick={openAccountModal}
-                  className="pixel-border pixel-btn bg-secondary px-4 py-3 text-[10px] text-foreground"
+                  className="pixel-border pixel-btn bg-secondary px-4 py-3 text-[10px] text-foreground font-body"
                 >
                   {account.displayName}
                   {account.displayBalance ? ` | ${account.displayBalance}` : ""}

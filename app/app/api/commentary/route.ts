@@ -1,5 +1,9 @@
-import { anthropic } from "@ai-sdk/anthropic";
+import { createAnthropic } from "@ai-sdk/anthropic";
 import { streamText } from "ai";
+
+const anthropic = createAnthropic({
+  baseURL: process.env.ANTHROPIC_BASE_URL || "https://api.anthropic.com/v1",
+});
 
 export const maxDuration = 30;
 
@@ -34,7 +38,7 @@ export async function POST(req: Request) {
   const event = await req.json();
 
   const result = streamText({
-    model: anthropic("claude-sonnet-4-5-20250514"),
+    model: anthropic("kimi-k2-thinking-turbo"),
     system: SYSTEM_PROMPT,
     prompt: buildPrompt(event),
     maxOutputTokens: 100,
